@@ -6,7 +6,7 @@ export default function Settings() {
         fullName: 'Sanz',
         email: 'Sanz@xpensto.app',
         currency: 'INR',
-        theme: 'dark',
+        theme: localStorage.getItem('xpensto-theme') || 'light',
         notifications: true,
         weeklyReports: true,
         twoFactor: false,
@@ -23,7 +23,12 @@ export default function Settings() {
 
     const handleSave = (event) => {
         event.preventDefault();
-        setMessage('Settings saved successfully.');
+        if (form.theme !== localStorage.getItem('xpensto-theme')) {
+            localStorage.setItem('xpensto-theme', form.theme);
+            document.documentElement.dataset.theme = form.theme;
+        }
+        localStorage.setItem('xpensto-preferences', JSON.stringify(form));
+        setMessage('Device preferences saved. Account profile changes need a backend profile endpoint.');
     };
 
     const handleDeleteAccount = () => {
@@ -66,7 +71,8 @@ export default function Settings() {
                         <label className="field">
                             <span>Theme</span>
                             <select name="theme" value={form.theme} onChange={handleChange}>
-                                <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                            <option value="dark">Dark</option>
                             </select>
                         </label>
                     </div>

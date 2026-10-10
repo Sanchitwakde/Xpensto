@@ -35,6 +35,9 @@ public class ExpenseModel {
 
     @NotBlank(message = "Category is required")
     private String category;
+    private String paymentMethod;
+    private String description;
+    private String status;
     @NotNull(message = "Date is required")
     private LocalDate date; // date of purchase
 

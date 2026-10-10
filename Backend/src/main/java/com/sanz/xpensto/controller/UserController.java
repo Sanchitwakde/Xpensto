@@ -4,17 +4,18 @@ import com.sanz.xpensto.model.UserModel;
 import com.sanz.xpensto.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
 
     @PostMapping("/register")
-    public UserModel registerUser(@RequestBody UserModel user) {
+    public UserModel registerUser(@Valid @RequestBody UserModel user) {
         return userService.createUser(user);
     }
 

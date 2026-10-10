@@ -10,18 +10,19 @@ export default function BudgetCard({ budget }) {
     const limit = Number(budget.limit || 0);
     const progress = limit ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
     const remaining = Math.max(0, limit - spent);
+    const overBudget = limit > 0 && spent > limit;
 
     return (
         <article className="budget-card">
             <div className="budget-card__head">
                 <div>
-                    <h3>{budget.name}</h3>
+                    <h3>{budget.name || 'Untitled budget'}</h3>
                     <p>{budget.period || 'Current cycle'}</p>
                 </div>
 
-                <span className={`status-badge status-badge--${progress >= 90 ? 'overdue' : 'paid'}`}>
-          {progress}% used
-        </span>
+                <span className={`status-badge status-badge--${overBudget ? 'overdue' : 'paid'}`}>
+                    {overBudget ? 'Over budget' : `${progress}% used`}
+                </span>
             </div>
 
             <div className="budget-card__numbers">

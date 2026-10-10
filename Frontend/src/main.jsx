@@ -10,6 +10,7 @@ import "./styles/sidebar.css"
 import "./styles/forms.css";
 import "./styles/tables.css";
 import "./styles/responsive.css";
+import "./App.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
     <React.StrictMode>

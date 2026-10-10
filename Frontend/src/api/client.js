@@ -1,6 +1,9 @@
 import axios from "axios";
+
+const configuredBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+
 const client = axios.create({
-    baseURL: import.meta.env.VITE_API_URL,
+    baseURL: configuredBaseUrl.replace(/\/$/, '').replace(/\/api$/, ''),
     timeout: 15000,
     headers: {
         'Content-Type': 'application/json',
@@ -16,7 +19,10 @@ client.interceptors.response.use(
             error.message ||
             'Something went wrong while talking to the server.';
 
-        return Promise.reject(new Error(message));
+        const normalizedError = new Error(message);
+        normalizedError.status = error.response?.status;
+        normalizedError.code = error.code;
+        return Promise.reject(normalizedError);
     }
 );
 

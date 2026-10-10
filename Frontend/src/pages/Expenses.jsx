@@ -124,6 +124,9 @@ export default function Expenses() {
         try {
             setSaving(true);
 
+            const user = JSON.parse(localStorage.getItem('xpensto-user') || '{}');
+            if (!payload.userId && user.id) payload = { ...payload, userId: user.id };
+
             if (selectedExpense?.id) {
                 await updateExpense(selectedExpense.id, payload);
             } else {

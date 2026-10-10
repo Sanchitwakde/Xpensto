@@ -4,6 +4,7 @@ import com.sanz.xpensto.model.UserModel;
 import com.sanz.xpensto.repository.UserRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,11 +13,13 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class UserService {
     private final UserRepo userRepo;
+    private final PasswordEncoder passwordEncoder;
 
     public UserModel createUser(UserModel user) {
         if (userRepo.existsByEmail(user.getEmail())) {
             throw new RuntimeException("User already exists with email: " + user.getEmail());
         }
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepo.save(user);
     }
 
@@ -40,7 +43,7 @@ public class UserService {
         user.setEmail(updatedUser.getEmail());
 
         if (updatedUser.getPassword() != null && !updatedUser.getPassword().isBlank()) {
-            user.setPassword(updatedUser.getPassword());
+            user.setPassword(passwordEncoder.encode(updatedUser.getPassword()));
         }
 
         if (updatedUser.getRole() != null && !updatedUser.getRole().isBlank()) {

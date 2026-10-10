@@ -52,7 +52,8 @@ export default function ExpenseForm({
         const nextErrors = {};
 
         if (!form.title.trim()) nextErrors.title = 'Title is required.';
-        if (!form.amount || Number(form.amount) <= 0) nextErrors.amount = 'Enter a valid amount.';
+        if (!form.amount || !Number.isFinite(Number(form.amount)) || Number(form.amount) <= 0) nextErrors.amount = 'Amount must be greater than ₹0.';
+        if (Number(form.amount) > 100000000) nextErrors.amount = 'Enter an amount below ₹10 crore.';
         if (!form.category.trim()) nextErrors.category = 'Category is required.';
         if (!form.date) nextErrors.date = 'Date is required.';
 
@@ -102,6 +103,7 @@ export default function ExpenseForm({
                         type="text"
                         name="title"
                         placeholder="Groceries at Nature's Basket"
+                        maxLength="120"
                         value={form.title}
                         onChange={handleChange}
                     />
@@ -172,6 +174,7 @@ export default function ExpenseForm({
                         name="description"
                         rows="4"
                         placeholder="Optional notes for future reference."
+                        maxLength="500"
                         value={form.description}
                         onChange={handleChange}
                     />

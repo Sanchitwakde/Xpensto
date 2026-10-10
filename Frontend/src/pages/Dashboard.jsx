@@ -6,8 +6,10 @@ import {
     Shield,
     Target,
     Wallet,
+    Plus,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { getDashboard } from '../api/expenses';
 import CategoryChart from '../components/CategoryChart';
 import ExpenseTable from '../components/ExpenseTable';
@@ -24,6 +26,7 @@ const formatCurrency = (value) =>
     }).format(Number(value || 0));
 
 export default function Dashboard() {
+    const navigate = useNavigate();
     const [dashboard, setDashboard] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -81,30 +84,6 @@ export default function Dashboard() {
                 trend: summary.savingsTrend || 'up',
                 tone: 'secondary',
             },
-            {
-                icon: Shield,
-                title: 'Budget Remaining',
-                value: formatCurrency(summary.budgetRemaining),
-                change: `${summary.budgetChange || '+0%'} remaining`,
-                trend: summary.budgetTrend || 'up',
-                tone: 'primary',
-            },
-            {
-                icon: Landmark,
-                title: 'Investments',
-                value: formatCurrency(summary.investments),
-                change: `${summary.investmentChange || '+0%'} this month`,
-                trend: summary.investmentTrend || 'up',
-                tone: 'secondary',
-            },
-            {
-                icon: Target,
-                title: 'Goals Progress',
-                value: `${summary.goalsProgress || 0}%`,
-                change: `${summary.goalsChange || '+0%'} completed`,
-                trend: summary.goalsTrend || 'up',
-                tone: 'primary',
-            },
         ];
     }, [dashboard]);
 
@@ -122,19 +101,14 @@ export default function Dashboard() {
             <section className="dashboard-main">
                 <article className="hero">
                     <div>
-                        <span className="badge">Premium finance dashboard</span>
-                        <h1>Take control of every rupee you spend.</h1>
-                        <p>
-                            Track expenses, analyze spending patterns, and make smarter financial
-                            decisions with Xpensto.
-                        </p>
+                        <span className="badge">This month</span>
+                        <h1>Welcome back, Sanz.</h1>
+                        <p>Here is the clearest view of your spending, savings, and next decisions.</p>
                     </div>
 
                     <div className="hero__glow">
-                        <div className="hero__stat">
-                            <span>Net worth outlook</span>
-                            <strong>{formatCurrency(dashboard?.summary?.balance)}</strong>
-                        </div>
+                        <button type="button" className="btn btn-primary" onClick={() => navigate('/expenses')}><Plus size={16} />Quick add expense</button>
+                        <div className="hero__stat"><span>Balance</span><strong>{formatCurrency(dashboard?.summary?.balance)}</strong></div>
                         <div className="hero__stat">
                             <span>Savings rate</span>
                             <strong>{dashboard?.summary?.savingsRate || '0%'} </strong>
@@ -252,9 +226,8 @@ export default function Dashboard() {
                     </div>
 
                     <div className="quick-actions">
-                        <button type="button" className="btn btn-primary">Add Expense</button>
-                        <button type="button" className="btn btn-secondary">Add Income</button>
-                        <button type="button" className="btn btn-ghost">Export Report</button>
+                        <button type="button" className="btn btn-primary" onClick={() => navigate('/expenses')}><Plus size={16} />Add Expense</button>
+                        <button type="button" className="btn btn-ghost" onClick={() => navigate('/analytics')}>View analytics</button>
                     </div>
                 </section>
             </aside>

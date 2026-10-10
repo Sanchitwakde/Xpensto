@@ -7,7 +7,7 @@ import {
     updateExpenseRecord,
 } from './localData';
 
-const useLocalData = import.meta.env.VITE_USE_LOCAL_DATA !== 'false';
+const useLocalData = import.meta.env.VITE_USE_LOCAL_DATA === 'true';
 
 const unwrap = ({ data }) => data;
 
@@ -17,10 +17,10 @@ const withFallback = async (remoteCall, localCall) => {
     try {
         return await remoteCall();
     } catch (error) {
-        const status = error.response?.status;
-        const shouldFallback = !status || status >= 500 || status === 404;
+        const status = error.status;
+        const shouldFallback = !status || status >= 500;
 
-        if (shouldFallback) {
+        if (shouldFallback && useLocalData) {
             return localCall();
         }
 
@@ -154,7 +154,7 @@ const getLocalDashboard = () => {
             expenseChange: formatPercent(calculateChange(currentMonthExpenses, previousMonthExpenses)),
             expenseTrend: currentMonthExpenses <= previousMonthExpenses ? 'down' : 'up',
             income: state.profile.monthlyIncome,
-            incomeChange: '+4%',
+            incomeChange: 'Configured income',
             incomeTrend: 'up',
             savings,
             savingsChange: formatPercent(calculateChange(savings, previousSavings)),
@@ -163,7 +163,7 @@ const getLocalDashboard = () => {
             budgetChange: `${Math.max(0, 100 - Math.round((totalSpentBudget / Math.max(totalBudget, 1)) * 100))}%`,
             budgetTrend: totalSpentBudget <= totalBudget ? 'up' : 'down',
             investments: state.profile.investmentBalance,
-            investmentChange: '+3%',
+            investmentChange: 'From profile',
             investmentTrend: 'up',
             goalsProgress,
             goalsChange: `${state.goals.length} active`,
@@ -270,10 +270,10 @@ const getLocalAnalytics = (range) => {
                 ? `${Math.round((categoryDistribution[0].value / Math.max(totalExpense, 1)) * 100)}% of total`
                 : '0% of total',
             averageDailySpend: round(totalExpense / Math.max(range === 'weekly' ? 56 : 30, 1)),
-            averageChange: '+2%',
+            averageChange: 'Compared with prior period',
             averageTrend: 'up',
             savingsRate: `${Math.round(((state.profile.monthlyIncome - (trend[trend.length - 1]?.expense || 0)) / Math.max(state.profile.monthlyIncome, 1)) * 100)}%`,
-            savingsChange: '+1%',
+            savingsChange: 'Current period',
             savingsTrend: 'up',
         },
         trend,

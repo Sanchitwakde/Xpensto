@@ -1,15 +1,12 @@
 import {
     BarChart3,
-    FileSpreadsheet,
     Goal,
-    HelpCircle,
     LayoutDashboard,
-    LogOut,
     ReceiptText,
-    Settings,
     Target,
     WalletCards,
     X,
+    LogOut,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
@@ -22,12 +19,8 @@ const navItems = [
     { to: '/analytics', label: 'Analytics', icon: BarChart3 },
 ];
 
-const utilityItems = [
-    { label: 'Reports', icon: FileSpreadsheet },
-    { label: 'Help', icon: HelpCircle },
-];
 
-export default function Sidebar({ isOpen, onClose, onUtilityClick }) {
+export default function Sidebar({ isOpen, collapsed, onClose, onToggle, onLogout }) {
     return (
         <>
             <div
@@ -39,11 +32,11 @@ export default function Sidebar({ isOpen, onClose, onUtilityClick }) {
             <aside className={`sidebar ${isOpen ? 'is-open' : ''}`}>
                 <div className="sidebar__header">
                     <div className="sidebar__brand">
-                        <div className="sidebar__logo">X</div>
+                        <div className="sidebar__logo" aria-hidden="true"><span>X</span></div>
 
                         <div>
                             <h1>Xpensto</h1>
-                            <p>Track smarter. Spend better.</p>
+                            <p>Money, made clear.</p>
                         </div>
                     </div>
 
@@ -69,37 +62,15 @@ export default function Sidebar({ isOpen, onClose, onUtilityClick }) {
                         ))}
                     </div>
 
-                    <div className="sidebar__group">
-                        {utilityItems.map(({ label, icon: Icon }) => (
-                            <button
-                                key={label}
-                                type="button"
-                                className="sidebar__link sidebar__link--muted"
-                                onClick={() => onUtilityClick?.(label)}
-                            >
-                                <Icon size={18} />
-                                <span>{label}</span>
-                                <span className="chip">Soon</span>
-                            </button>
-                        ))}
-
-                        <NavLink
-                            to="/settings"
-                            onClick={onClose}
-                            className={({ isActive }) =>
-                                `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`
-                            }
-                        >
-                            <Settings size={18} />
-                            <span>Settings</span>
-                        </NavLink>
-                    </div>
                 </nav>
 
                 <div className="sidebar__footer">
-                    <button type="button" className="sidebar__link sidebar__link--logout">
-                        <LogOut size={18} />
-                        <span>Logout</span>
+                    <button type="button" className="sidebar__link sidebar__link--muted" onClick={onToggle} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+                        <span className="sidebar__collapse-icon">{collapsed ? '→' : '←'}</span>
+                        <span>{collapsed ? 'Expand' : 'Collapse'}</span>
+                    </button>
+                    <button type="button" className="sidebar__link sidebar__link--logout" onClick={onLogout}>
+                        <LogOut size={18} /><span>Log out</span>
                     </button>
                 </div>
             </aside>

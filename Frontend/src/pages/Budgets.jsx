@@ -43,6 +43,11 @@ export default function Budgets() {
         );
     }, [budgets]);
 
+    const overBudgetCount = useMemo(
+        () => budgets.filter((budget) => Number(budget.spent || 0) > Number(budget.limit || 0)).length,
+        [budgets]
+    );
+
     if (loading) return <Loader variant="card" count={4} />;
 
     return (
@@ -69,17 +74,23 @@ export default function Budgets() {
                         <strong>{formatCurrency(totals.spent)}</strong>
                     </div>
                     <div className="info-tile">
-                        <span>Remaining</span>
-                        <strong>{formatCurrency(Math.max(0, totals.limit - totals.spent))}</strong>
+                        <span>Over budget</span>
+                        <strong>{overBudgetCount}</strong>
                     </div>
                 </div>
             </section>
 
-            <section className="card-grid">
-                {budgets.map((budget) => (
-                    <BudgetCard key={budget.id || budget.name} budget={budget} />
-                ))}
-            </section>
+            {budgets.length ? (
+                <section className="card-grid">
+                    {budgets.map((budget) => (
+                        <BudgetCard key={budget.id || budget.name} budget={budget} />
+                    ))}
+                </section>
+            ) : (
+                <section className="panel">
+                    <div className="empty-state">No budgets returned from the backend yet.</div>
+                </section>
+            )}
 
             <section className="panel">
                 <div className="section-header">
@@ -90,19 +101,25 @@ export default function Budgets() {
                 </div>
 
                 <div className="insight-grid">
-                    {budgets.map((budget) => (
-                        <article className="info-tile info-tile--wide" key={`summary-${budget.id || budget.name}`}>
-                            <div>
-                                <strong>{budget.name}</strong>
-                                <p>{budget.period || 'Monthly budget'}</p>
-                            </div>
+                    {budgets.map((budget) => {
+                        const spent = Number(budget.spent || 0);
+                        const limit = Number(budget.limit || 0);
+                        const remaining = Math.max(0, limit - spent);
 
-                            <div className="info-tile__meta">
-                                <strong>{formatCurrency(budget.spent)}</strong>
-                                <span>of {formatCurrency(budget.limit)}</span>
-                            </div>
-                        </article>
-                    ))}
+                        return (
+                            <article className="info-tile info-tile--wide" key={`summary-${budget.id || budget.name}`}>
+                                <div>
+                                    <strong>{budget.name}</strong>
+                                    <p>{budget.period || 'Monthly budget'}</p>
+                                </div>
+
+                                <div className="info-tile__meta">
+                                    <strong>{formatCurrency(spent)}</strong>
+                                    <span>{remaining > 0 ? `${formatCurrency(remaining)} left` : 'Fully used'}</span>
+                                </div>
+                            </article>
+                        );
+                    })}
                 </div>
             </section>
         </div>
