@@ -1,9 +1,8 @@
 import {
     BarChart3,
-    Goal,
     LayoutDashboard,
     ReceiptText,
-    Target,
+    Tags,
     WalletCards,
     X,
     LogOut,
@@ -12,10 +11,9 @@ import { NavLink } from 'react-router-dom';
 
 const navItems = [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/expenses', label: 'All Expenses', icon: ReceiptText },
-    { to: '/categories', label: 'Categories', icon: Goal },
+    { to: '/expenses', label: 'Transactions', icon: ReceiptText },
+    { to: '/categories', label: 'Categories', icon: Tags },
     { to: '/budgets', label: 'Budgets', icon: WalletCards },
-    { to: '/goals', label: 'Goals', icon: Target },
     { to: '/analytics', label: 'Analytics', icon: BarChart3 },
 ];
 

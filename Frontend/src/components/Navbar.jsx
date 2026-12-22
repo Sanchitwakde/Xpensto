@@ -1,14 +1,15 @@
 import { Bell, ChevronDown, Menu, MoonStar, Sun, Search, UserRound } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { logoutUser } from '../api';
+import client from '../api/client';
 
 const readProfile = () => {
     try {
         const stored = JSON.parse(localStorage.getItem('xpensto-user') || localStorage.getItem('xpensto-profile') || '{}');
-        return { name: stored.name || stored.fullName || 'Xpensto User', email: stored.email || 'Not signed in' };
+        return { name: stored.user?.name || stored.name || stored.fullName || 'Xpensto User', email: stored.user?.email || stored.email || '' };
     } catch {
-        return { name: 'Sanz', email: 'sanz@example.com' };
+        return { name: 'Xpensto User', email: '' };
     }
 };
 
@@ -46,6 +47,23 @@ export default function Navbar({ onMenuToggle, theme = 'light', onThemeToggle })
     const [profileOpen, setProfileOpen] = useState(false);
     const [editing, setEditing] = useState(false);
     const [profile, setProfile] = useState(readProfile);
+    const [profileError, setProfileError] = useState('');
+    const [savingProfile, setSavingProfile] = useState(false);
+
+    useEffect(() => {
+        let active = true;
+        client.get('/api/users/me')
+            .then(({ data }) => {
+                if (!active) return;
+                setProfile(data);
+                const stored = JSON.parse(localStorage.getItem('xpensto-user') || '{}');
+                localStorage.setItem('xpensto-user', JSON.stringify({ ...stored, user: data }));
+            })
+            .catch((error) => {
+                if (active && error.status !== 401) setProfileError(error.message);
+            });
+        return () => { active = false; };
+    }, []);
 
     const meta = useMemo(
         () => pageMeta[location.pathname] || pageMeta['/dashboard'],
@@ -94,7 +112,7 @@ export default function Navbar({ onMenuToggle, theme = 'light', onThemeToggle })
                 </button>
                 {profileOpen ? <div className="profile-popover">
                     <div className="profile-popover__head"><span className="profile-chip__avatar"><UserRound size={16} /></span><div><strong>{profile.name}</strong><small>{profile.email}</small></div></div>
-                    {editing ? <form className="profile-form" onSubmit={(event) => { event.preventDefault(); localStorage.setItem('xpensto-profile', JSON.stringify(profile)); setEditing(false); }}><label>Name<input value={profile.name} onChange={(event) => setProfile({ ...profile, name: event.target.value })} required /></label><label>Email<input type="email" value={profile.email} onChange={(event) => setProfile({ ...profile, email: event.target.value })} required /></label><button className="btn btn-primary" type="submit">Save profile</button></form> : <><button className="profile-action" onClick={() => setEditing(true)}>My profile</button><button className="profile-action" onClick={onThemeToggle}>Preferences <span>{theme}</span></button><button className="profile-action" onClick={() => navigate('/settings')}>Settings</button><button className="profile-action" disabled>Security <span>Coming soon</span></button><div className="profile-divider" /><button className="profile-action profile-action--muted" onClick={handleLogout}>Log out</button></>}
+                    {editing ? <form className="profile-form" onSubmit={async (event) => { event.preventDefault(); setProfileError(''); setSavingProfile(true); try { const { data } = await client.put('/api/users/me', { name: profile.name.trim(), email: profile.email.trim() }); setProfile(data); const stored = JSON.parse(localStorage.getItem('xpensto-user') || '{}'); localStorage.setItem('xpensto-user', JSON.stringify({ ...stored, user: data })); setEditing(false); } catch (error) { setProfileError(error.message); } finally { setSavingProfile(false); } }}><label>Name<input value={profile.name} onChange={(event) => setProfile({ ...profile, name: event.target.value })} required /></label><label>Email<input type="email" value={profile.email} onChange={(event) => setProfile({ ...profile, email: event.target.value })} required /></label>{profileError ? <small className="field__error">{profileError}</small> : null}<button className="btn btn-primary" type="submit" disabled={savingProfile}>{savingProfile ? 'Saving...' : 'Save profile'}</button></form> : <><button className="profile-action" onClick={() => setEditing(true)}>My profile</button><button className="profile-action" onClick={onThemeToggle}>Preferences <span>{theme}</span></button><button className="profile-action" onClick={() => navigate('/settings')}>Settings</button><button className="profile-action" disabled>Security <span>Coming soon</span></button><div className="profile-divider" /><button className="profile-action profile-action--muted" onClick={handleLogout}>Log out</button></>}
                 </div> : null}
             </div>
         </header>

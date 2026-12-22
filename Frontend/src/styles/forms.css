@@ -4,9 +4,11 @@
     gap: 0.75rem;
     min-height: 46px;
     padding: 0 1rem;
-    border-radius: 16px;
+    border-radius: 10px;
     border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--card-strong);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02);
+    transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
 }
 
 .searchbar svg {
@@ -17,14 +19,24 @@
 .searchbar input {
     border: 0;
     padding: 0;
-    background: transparent;
+    background: transparent !important;
+    box-shadow: none;
+}
+
+.searchbar:focus-within {
+    border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 .filter-bar {
     display: grid;
-    grid-template-columns: 1.4fr repeat(2, minmax(160px, 0.9fr)) repeat(4, minmax(110px, 0.75fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.85rem;
     align-items: end;
+}
+
+.filter-bar .searchbar {
+    grid-column: 1 / -1;
 }
 
 .filter-select,
@@ -37,11 +49,36 @@
 .field span {
     color: var(--muted);
     font-size: 0.86rem;
+    font-weight: 500;
+}
+
+.filter-select select,
+.field--compact input {
+    min-height: 46px;
+    border-radius: 10px;
+    background: var(--card-strong);
+    border-color: var(--border);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+.filter-select select:focus,
+.field--compact input:focus {
+    border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 .field--compact input {
-    min-height: 44px;
     padding-block: 0.75rem;
+}
+
+.field--date input[type='date'] {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.field--date input[type='date']::-webkit-calendar-picker-indicator {
+    opacity: 0.72;
+    cursor: pointer;
 }
 
 .field--full {
@@ -76,16 +113,16 @@
 .modal__backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(3, 8, 18, 0.72);
-    backdrop-filter: blur(10px);
+    background: rgba(15, 23, 42, 0.34);
+    backdrop-filter: blur(6px);
 }
 
 .modal__dialog {
     position: relative;
     width: min(100%, 680px);
-    border-radius: 28px;
+    border-radius: 14px;
     border: 1px solid var(--border);
-    background: rgba(9, 17, 30, 0.96);
+    background: var(--card-strong);
     box-shadow: var(--shadow);
     overflow: hidden;
     animation: modalSlide 0.24s ease;
@@ -200,4 +237,48 @@
         opacity: 1;
         transform: translateY(0) scale(1);
     }
+}
+.filter-bar > * { min-width: 0; }
+.filter-bar input, .filter-bar select { min-width: 0; }
+.filter-bar .field--compact input { width: 100%; }
+
+/* Native select menus use the browser's palette. Set both the control and
+   its popup options explicitly so dark mode never renders pale text on white. */
+select {
+    color-scheme: light;
+}
+
+select option {
+    background: var(--card-strong);
+    color: var(--text);
+}
+
+:root[data-theme='dark'] input,
+:root[data-theme='dark'] select,
+:root[data-theme='dark'] textarea {
+    color-scheme: dark;
+    background: var(--card-strong);
+    color: var(--text);
+    border-color: var(--border-strong);
+}
+
+:root[data-theme='dark'] select option {
+    background: #202c41;
+    color: #f1f5f9;
+}
+
+:root[data-theme='dark'] input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(1) brightness(1.4);
+}
+
+@media (max-width: 760px) {
+    .filter-bar .searchbar { grid-column: 1 / -1; }
+}
+
+:root[data-theme='dark'] .modal__backdrop {
+    background: rgba(3, 8, 18, 0.72);
+}
+
+:root[data-theme='dark'] .modal__dialog {
+    background: var(--card-strong);
 }

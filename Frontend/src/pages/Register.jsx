@@ -18,8 +18,7 @@ export default function Register() {
         if (form.password !== form.confirmPassword) return setError('Passwords do not match.');
         try {
             setLoading(true);
-            const user = await registerUser({ name: form.name.trim(), email: form.email.trim(), password: form.password });
-            localStorage.setItem('xpensto-user', JSON.stringify(user));
+            await registerUser({ name: form.name.trim(), email: form.email.trim(), password: form.password });
             navigate('/login', { replace: true, state: { registered: true } });
         } catch (err) { setError(err.message); } finally { setLoading(false); }
     };

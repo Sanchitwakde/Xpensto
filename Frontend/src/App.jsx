@@ -16,6 +16,14 @@ import ResetPassword from './pages/ResetPassword';
 import NotFound from './pages/NotFound';
 import { logoutUser } from './api';
 
+const hasSession = () => {
+    try {
+        return Boolean(JSON.parse(localStorage.getItem('xpensto-user') || '{}').token);
+    } catch {
+        return false;
+    }
+};
+
 function AppShell() {
     const location = useLocation();
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -49,6 +57,10 @@ function AppShell() {
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
         </Routes>;
+    }
+
+    if (!hasSession()) {
+        return <Navigate to="/login" replace state={{ from: location.pathname }} />;
     }
 
     return (

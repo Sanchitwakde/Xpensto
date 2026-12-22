@@ -1,5 +1,14 @@
 const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8080").replace(/\/$/, '').replace(/\/api$/, '');
 
+const authHeaders = () => {
+    try {
+        const stored = JSON.parse(localStorage.getItem('xpensto-user') || '{}');
+        return stored.token ? { Authorization: `Bearer ${stored.token}` } : {};
+    } catch {
+        return {};
+    }
+};
+
 export async function registerUser(user) {
     const response = await fetch(`${API_URL}/api/users/register`, {
         method: "POST",
@@ -31,7 +40,7 @@ export async function loginUser(credentials) {
 }
 
 export async function getExenses(userId){
-    const response = await fetch(`${API_URL}/api/expenses/user/${userId}`);
+    const response = await fetch(`${API_URL}/api/expenses/user/${userId}`, { headers: authHeaders() });
 
     if (!response.ok){
         throw new Error("Could not load expenses");
@@ -39,10 +48,11 @@ export async function getExenses(userId){
     return response.json();
 }
 export async function addExpense(expense) {
-    const response = await fetch(`${API_URL}/expenses`, {
+    const response = await fetch(`${API_URL}/api/expenses`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
+            ...authHeaders(),
         },
         body: JSON.stringify(expense),
     });

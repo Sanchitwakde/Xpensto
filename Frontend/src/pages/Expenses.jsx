@@ -222,12 +222,14 @@ export default function Expenses() {
                     />
 
                     <FilterDropdown
+                        label="Category"
                         value={category}
                         onChange={setCategory}
                         options={categoryOptions}
                     />
 
                     <FilterDropdown
+                        label="Sort"
                         value={sortBy}
                         onChange={setSortBy}
                         options={[
@@ -238,12 +240,12 @@ export default function Expenses() {
                         ]}
                     />
 
-                    <label className="field field--compact">
+                    <label className="field field--compact field--date">
                         <span>From</span>
                         <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
                     </label>
 
-                    <label className="field field--compact">
+                    <label className="field field--compact field--date">
                         <span>To</span>
                         <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
                     </label>

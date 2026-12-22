@@ -25,6 +25,13 @@ const formatCurrency = (value) =>
         maximumFractionDigits: 0,
     }).format(Number(value || 0));
 
+const formatDueDate = (date) => {
+    if (!date) return 'No due date';
+    const parsed = new Date(date);
+    if (Number.isNaN(parsed.getTime())) return date;
+    return `Due ${parsed.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`;
+};
+
 export default function Dashboard() {
     const navigate = useNavigate();
     const [dashboard, setDashboard] = useState(null);
@@ -178,11 +185,14 @@ export default function Dashboard() {
                     <div className="widget-list">
                         {(dashboard?.recentBills || []).map((bill) => (
                             <div className="widget-item" key={`${bill.title}-${bill.dueDate}`}>
-                                <div>
+                                <div className="widget-item__details">
+                                    <span className="widget-item__icon"><Landmark size={15} /></span>
+                                    <div>
                                     <strong>{bill.title}</strong>
-                                    <span>{bill.dueDate}</span>
+                                    <span>{formatDueDate(bill.dueDate)}</span>
+                                    </div>
                                 </div>
-                                <strong>{formatCurrency(bill.amount)}</strong>
+                                <strong className="widget-item__amount">{formatCurrency(bill.amount)}</strong>
                             </div>
                         ))}
                     </div>
@@ -196,11 +206,14 @@ export default function Dashboard() {
                     <div className="widget-list">
                         {(dashboard?.upcomingPayments || []).map((payment) => (
                             <div className="widget-item" key={`${payment.title}-${payment.dueDate}`}>
-                                <div>
+                                <div className="widget-item__details">
+                                    <span className="widget-item__icon"><Target size={15} /></span>
+                                    <div>
                                     <strong>{payment.title}</strong>
-                                    <span>{payment.dueDate}</span>
+                                    <span>{formatDueDate(payment.dueDate)}</span>
+                                    </div>
                                 </div>
-                                <strong>{formatCurrency(payment.amount)}</strong>
+                                <strong className="widget-item__amount">{formatCurrency(payment.amount)}</strong>
                             </div>
                         ))}
                     </div>
